@@ -136,7 +136,7 @@ def _append(rec: dict, path: Path = INBOX_FILE) -> None:
 
 async def _save_recon(page: Page, tag: str, responses: list[dict]) -> None:
     RECON_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")  # noqa: DTZ005 (local file names)
     (RECON_DIR / f"{stamp}_{tag}.html").write_text(await page.content(), encoding="utf-8")
     (RECON_DIR / f"{stamp}_{tag}.txt").write_text(
         f"{page.url}\n\n" + await page.evaluate("() => document.body.innerText || ''"), encoding="utf-8")

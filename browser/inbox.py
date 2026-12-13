@@ -227,7 +227,7 @@ async def run_inbox_session(page: Page, max_threads: int = INBOX_MAX_THREADS, re
                 # preview so they are not retried every session; a new message changes the
                 # preview and they are tried again.
                 logger.warning(f"[inbox] no messages loaded for {t['thread']}")
-                _append({"ts": datetime.now(timezone.utc).isoformat(), "thread": t["thread"],
+                _append({"ts": datetime.now(UTC).isoformat(), "thread": t["thread"],
                          "url": t["href"], "preview": t["text"], "hash": t["preview_hash"],
                          "messages": [], "unreadable": True, "last_from_me": True, "text": ""})
                 continue

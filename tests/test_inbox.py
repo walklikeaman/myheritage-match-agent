@@ -1,5 +1,13 @@
 """Inbox stage 1: dedup of read threads, triage categories, safe drafts."""
-from browser.inbox import pick_threads, text_hash, thread_key
+import json
+
+from browser.inbox import (
+    parse_messages,
+    parse_threads,
+    pick_threads,
+    text_hash,
+    thread_key,
+)
 from inbox_triage import _vip_regexes, classify, draft, language, triage
 
 GRAPH = {
@@ -12,20 +20,45 @@ GRAPH = {
 
 
 def test_thread_key_is_stable_across_lang_param():
-    a = thread_key("https://www.myheritage.com/inbox/thread/123456?lang=RU")
-    b = thread_key("https://www.myheritage.com/inbox/thread/123456")
-    assert a == b == "123456"
+    a = thread_key("https://www.myheritage.com/messaging-center/all/mailthread-227325138?lang=RU")
+    b = thread_key("https://www.myheritage.com/messaging-center/all/mailthread-227325138")
+    assert a == b == "mailthread-227325138"
+
+
+LIST = json.dumps({"data": {"mailbox": {"mailthreads": {"data": [
+    {"id": "mailthread-1", "subject": "Smart Matches", "read": False,
+     "last_message": {"body": "Hello Nikita", "time": "2026-12-09T01:23:20+0000"},
+     "recipients": [{"name": "Nikita Nakonechnyi"}, {"name": "richard lituchy"}]},
+]}}}})
+MSGS = json.dumps({"data": {"mail_thread": {"mail_messages": {"data": [
+    {"body": "Hi", "time": "2026-12-01T00:00:00+0000", "sender": {"name": "richard lituchy"}},
+    {"body": "Hello", "time": "2026-12-02T00:00:00+0000", "sender": {"name": "Nikita Nakonechnyi"}},
+]}}}})
+
+
+def test_parse_messaging_center_api():
+    [t] = parse_threads(LIST)
+    assert t["thread"] == "mailthread-1" and t["unread"] and t["with"] == "richard lituchy"
+    assert t["href"].endswith("/messaging-center/all/mailthread-1?lang=RU")
+    msgs = parse_messages(MSGS)
+    assert [m["sender"] for m in msgs] == ["richard lituchy", "Nikita Nakonechnyi"]
+
+
+def test_triage_skips_threads_nikita_already_answered():
+    rec = {"thread": "1", "hash": "h", "url": "u", "preview": "Anna", "last_from_me": True,
+           "messages": [{"sender": "Anna", "body": "How are we related?"}], "text": "x"}
+    assert triage([rec], GRAPH, _vip_regexes()) == []
 
 
 def test_pick_skips_unchanged_and_puts_unread_first():
-    t1 = {"href": "https://www.myheritage.com/inbox/thread/1111", "text": "old", "unread": False}
-    t2 = {"href": "https://www.myheritage.com/inbox/thread/2222", "text": "new", "unread": True}
-    t3 = {"href": "https://www.myheritage.com/inbox/thread/3333", "text": "changed", "unread": False}
+    t1 = {"href": "https://www.myheritage.com/messaging-center/all/mailthread-1111", "text": "old", "unread": False}
+    t2 = {"href": "https://www.myheritage.com/messaging-center/all/mailthread-2222", "text": "new", "unread": True}
+    t3 = {"href": "https://www.myheritage.com/messaging-center/all/mailthread-3333", "text": "changed", "unread": False}
     for t in (t1, t2, t3):
         t["preview_hash"] = text_hash(t["text"])
-    seen = {"1111": text_hash("old"), "3333": text_hash("before")}
+    seen = {"mailthread-1111": text_hash("old"), "mailthread-3333": text_hash("before")}
     picked = pick_threads([t1, t2, t3], seen, limit=10)
-    assert [p["thread"] for p in picked] == ["2222", "3333"]
+    assert [p["thread"] for p in picked] == ["mailthread-2222", "mailthread-3333"]
     assert len(pick_threads([t1, t2, t3], {}, limit=1)) == 1
 
 

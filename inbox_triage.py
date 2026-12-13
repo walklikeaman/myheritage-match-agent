@@ -172,7 +172,16 @@ def latest_threads(path: Path = INBOX_FILE) -> list[dict]:
 def triage(records: list[dict], graph: dict, vip: dict[str, re.Pattern]) -> list[dict]:
     out = []
     for rec in records:
-        text = rec.get("text") or rec.get("preview") or ""
+        if rec.get("last_from_me"):
+            continue  # Nikita already answered; nothing new from the other side
+        msgs = rec.get("messages") or []
+        # Classify and draft on what the other side wrote after Nikita's last reply.
+        tail = []
+        for m in reversed(msgs):
+            if m.get("sender") == "Nikita Nakonechnyi":
+                break
+            tail.insert(0, m.get("body", ""))
+        text = "\n\n".join(tail) or rec.get("text") or rec.get("preview") or ""
         cat = classify(text)
         vip_hits = sorted(g for g, rx in vip.items() if rx.search(text))
         ctx = graph_context(text, graph) if cat in ("kinship", "other") or vip_hits else []

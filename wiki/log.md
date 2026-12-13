@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-14] fix | Читалка входящих переехала на /messaging-center, добавлена отправка ответа
+
+**Object**: `browser/inbox.py`, `inbox_triage.py`, `inbox_reply.py`, `tests/test_inbox.py`, [inbox](concepts/inbox.md), [selectors](concepts/selectors.md)
+**Scenario**: первый живой запуск 2026-12-13 ушёл в redirect: `/inbox` теперь ведёт на `/messaging-center/all`. Письма прочитаны отдельным скриптом, 7 ответов отправлены с разрешения Никиты.
+**Outcome**: читалка берёт JSON страницы (`fetch_mail_threads`, `fetch_thread_messages`) и хранит все сообщения треда; разбор пропускает треды, где последним писал Никита. `inbox_reply.py` отправляет один ответ и проверяет его на сайте. pytest 33/33, ruff чистый.
+
 ## [2026-11-28] incident | «Капча» с 25 ноября оказалась блоком MyHeritage на 24 часа
 
 **Object**: `scripts/mh_runner_smart.sh`, `notify_health.py`, `tests/test_notify_health.py`, [captcha-and-waf](concepts/captcha-and-waf.md)

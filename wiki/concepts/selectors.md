@@ -211,15 +211,21 @@ nested element carry the same text; clicking both toggled it twice). A first loo
 without the mark clicked one toggle 6 times. Checkbox `.checked` is NOT reliable
 (Angular), so it reads 0; use the select-all class `copied_all_from_all_true`.
 
-### Inbox (candidate, NOT verified) — 2026-11-27
+### Inbox (verified live) — 2026-12-13
 
-`browser/inbox.py` opens `https://www.myheritage.com/inbox?lang=RU` and takes every link
-whose href points into `/inbox|mail|messages|conversation` (minus the inbox root and folder
-tabs) as a thread, with the row text as the preview. Thread page text: `main`,
-`[role=main]`, `#content` or `body`. None of this was checked on a live page yet (the runner
-was in a captcha streak, and no logged-in browser was available). A run that finds no thread,
-or `main.py --inbox-only --inbox-recon`, saves HTML, text and JSON responses to
-`recon/inbox/`. Replace this section with verified selectors after that recon.
+The old `/inbox` redirects to `https://www.myheritage.com/messaging-center/all?lang=RU`.
+A thread opens at `/messaging-center/all/mailthread-<n>`. The reader parses no HTML: it
+takes the page's GraphQL responses.
+
+| What | Where |
+| --- | --- |
+| Thread list | `web-family-graphql/fetch_mail_threads/` → `data.mailbox.mailthreads.data[]`: `id`, `subject`, `read`, `last_message{body,time}`, `recipients[{name}]` |
+| Thread messages | `web-family-graphql/fetch_thread_messages/` → `data.mail_thread.mail_messages.data[]`: `body`, `time`, `sender{name}` |
+| Marked read on open | `web-family-graphql/update_thread_status/` (the site fires it itself) |
+| Reply box | `textarea[data-automations=thread_message_input_textarea]` |
+| Send button | `button[data-automations=chat_input_button]` (class `disabled` while empty) |
+| New thread | `button[data-automations=new_thread_button]` |
+
 See [inbox](inbox.md).
 
 ### Success indicators

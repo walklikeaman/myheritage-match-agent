@@ -1,7 +1,7 @@
 ---
 type: concept
 created: 2026-06-23
-updated: 2026-10-13
+updated: 2026-11-27
 sources: [agent-briefing, live-probe-2026-06-23, postmortem-2026-06-26, live-recon-2026-06-27, live-recon-2026-07-17, live-recon-2026-09-10, live-probe-2026-10-13]
 confidence: high
 status: active
@@ -210,6 +210,23 @@ once, marking the element and its descendants with `data-mh-expanded` (a wrapper
 nested element carry the same text; clicking both toggled it twice). A first loop
 without the mark clicked one toggle 6 times. Checkbox `.checked` is NOT reliable
 (Angular), so it reads 0; use the select-all class `copied_all_from_all_true`.
+
+### Inbox (verified live) — 2026-12-13
+
+The old `/inbox` redirects to `https://www.myheritage.com/messaging-center/all?lang=RU`.
+A thread opens at `/messaging-center/all/mailthread-<n>`. The reader parses no HTML: it
+takes the page's GraphQL responses.
+
+| What | Where |
+| --- | --- |
+| Thread list | `web-family-graphql/fetch_mail_threads/` → `data.mailbox.mailthreads.data[]`: `id`, `subject`, `read`, `last_message{body,time}`, `recipients[{name}]` |
+| Thread messages | `web-family-graphql/fetch_thread_messages/` → `data.mail_thread.mail_messages.data[]`: `body`, `time`, `sender{name}` |
+| Marked read on open | `web-family-graphql/update_thread_status/` (the site fires it itself) |
+| Reply box | `textarea[data-automations=thread_message_input_textarea]` |
+| Send button | `button[data-automations=chat_input_button]` (class `disabled` while empty) |
+| New thread | `button[data-automations=new_thread_button]` |
+
+See [inbox](inbox.md).
 
 ### Success indicators
 

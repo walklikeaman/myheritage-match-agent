@@ -36,8 +36,15 @@ from config import BASE_DIR, BASE_URL, INBOX_FILE, INBOX_MAX_THREADS
 INBOX_URL = f"{BASE_URL}/messaging-center/all?lang=RU"
 THREAD_URL = BASE_URL + "/messaging-center/all/{thread}?lang=RU"
 RECON_DIR = BASE_DIR / "recon" / "inbox"
-# Our own account name in the messaging center (sender of Nikita's replies).
+# Our own account in the messaging center. Messages are told apart by the member id, never
+# by the display name (anyone can call themselves "Nikita Nakonechnyi").
 OWN_NAME = "Nikita Nakonechnyi"
+OWN_MEMBER_ID = "OYYV6RSPIBYTMEVJDKSDWOFYIFF5S3I"
+
+
+def is_own(member_id: str | None) -> bool:
+    """True for our account: sender ids look like user-<id>, recipients like mailrecipient-<id>."""
+    return bool(member_id) and member_id.rsplit("-", 1)[-1] == OWN_MEMBER_ID
 
 # Since 2026-12 MyHeritage serves the inbox at /messaging-center (the old /inbox redirects
 # there). The page loads its data from two GraphQL calls, verified live 2026-12-13:
@@ -64,7 +71,7 @@ def parse_threads(body: str) -> list[dict]:
     out = []
     for t in data:
         last = t.get("last_message") or {}
-        others = [r["name"] for r in t.get("recipients") or [] if r.get("name") != OWN_NAME]
+        others = [r.get("name") or "(deleted member)" for r in t.get("recipients") or [] if not is_own(r.get("id"))]
         out.append({
             "thread": t["id"], "href": THREAD_URL.format(thread=t["id"]),
             "subject": t.get("subject") or "", "unread": not t.get("read", True),
@@ -79,8 +86,12 @@ def parse_threads(body: str) -> list[dict]:
 def parse_messages(body: str) -> list[dict]:
     """Messages of one thread from a fetch_thread_messages response body, oldest first."""
     data = json.loads(body)["data"]["mail_thread"]["mail_messages"]["data"]
-    return [{"time": m.get("time", ""), "sender": (m.get("sender") or {}).get("name", ""),
-             "body": m.get("body") or ""} for m in data]
+    out = []
+    for m in data:
+        sender = m.get("sender") or {}
+        out.append({"time": m.get("time", ""), "sender": sender.get("name") or "(deleted member)",
+                    "mine": is_own(sender.get("id")), "body": m.get("body") or ""})
+    return out
 
 
 def transcript(messages: list[dict]) -> str:
@@ -215,7 +226,7 @@ async def run_inbox_session(page: Page, max_threads: int = INBOX_MAX_THREADS, re
                 continue
             msgs = parse_messages(got["body"])
             summary["threads_read"] += 1
-            last_from_me = bool(msgs) and msgs[-1]["sender"] == OWN_NAME
+            last_from_me = bool(msgs) and msgs[-1]["mine"]
             _append({
                 "ts": datetime.now(UTC).isoformat(),
                 "thread": t["thread"], "url": t["href"], "unread": bool(t.get("unread")),

@@ -23,7 +23,7 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 from auth.browser_auth import create_browser_context
-from browser.inbox import OWN_NAME, THREAD_URL, parse_messages
+from browser.inbox import THREAD_URL, parse_messages
 
 BOX = "textarea[data-automations=thread_message_input_textarea]"
 SEND = "button[data-automations=chat_input_button]"
@@ -64,7 +64,7 @@ async def send(thread: str, text: str, dry_run: bool) -> bool:
             await page.wait_for_timeout(7000)
             for b in bodies:
                 msgs = parse_messages(b)
-                if msgs and msgs[-1]["sender"] == OWN_NAME and msgs[-1]["body"].strip()[:40] == text[:40]:
+                if msgs and msgs[-1]["mine"] and msgs[-1]["body"].strip()[:40] == text[:40]:
                     print(f"SENT_OK {thread} at {msgs[-1]['time']}")
                     return True
             print(f"NOT VERIFIED {thread}: check the thread by hand")

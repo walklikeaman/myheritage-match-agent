@@ -178,7 +178,7 @@ def triage(records: list[dict], graph: dict, vip: dict[str, re.Pattern]) -> list
         # Classify and draft on what the other side wrote after Nikita's last reply.
         tail = []
         for m in reversed(msgs):
-            if m.get("sender") == "Nikita Nakonechnyi":
+            if m.get("mine"):
                 break
             tail.insert(0, m.get("body", ""))
         text = "\n\n".join(tail) or rec.get("text") or rec.get("preview") or ""

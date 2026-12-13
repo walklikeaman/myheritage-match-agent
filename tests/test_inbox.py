@@ -28,20 +28,24 @@ def test_thread_key_is_stable_across_lang_param():
 LIST = json.dumps({"data": {"mailbox": {"mailthreads": {"data": [
     {"id": "mailthread-1", "subject": "Smart Matches", "read": False,
      "last_message": {"body": "Hello Nikita", "time": "2026-12-09T01:23:20+0000"},
-     "recipients": [{"name": "Nikita Nakonechnyi"}, {"name": "richard lituchy"}]},
+     "recipients": [{"id": "mailrecipient-OYYV6RSPIBYTMEVJDKSDWOFYIFF5S3I", "name": "Nikita Nakonechnyi"},
+                    {"id": "mailrecipient-X1", "name": "richard lituchy"}, {"id": "mailrecipient-X2", "name": None}]},
 ]}}}})
 MSGS = json.dumps({"data": {"mail_thread": {"mail_messages": {"data": [
-    {"body": "Hi", "time": "2026-12-01T00:00:00+0000", "sender": {"name": "richard lituchy"}},
-    {"body": "Hello", "time": "2026-12-02T00:00:00+0000", "sender": {"name": "Nikita Nakonechnyi"}},
+    {"body": "Hi", "time": "2026-12-01T00:00:00+0000", "sender": {"id": "user-X1", "name": "richard lituchy"}},
+    {"body": "Hello", "time": "2026-12-02T00:00:00+0000",
+     "sender": {"id": "user-OYYV6RSPIBYTMEVJDKSDWOFYIFF5S3I", "name": "Nikita Nakonechnyi"}},
+    {"body": "Fake", "time": "2026-12-03T00:00:00+0000", "sender": {"id": "user-X3", "name": "Nikita Nakonechnyi"}},
 ]}}}})
 
 
 def test_parse_messaging_center_api():
     [t] = parse_threads(LIST)
-    assert t["thread"] == "mailthread-1" and t["unread"] and t["with"] == "richard lituchy"
+    assert t["thread"] == "mailthread-1" and t["unread"] and t["with"] == "richard lituchy, (deleted member)"
     assert t["href"].endswith("/messaging-center/all/mailthread-1?lang=RU")
     msgs = parse_messages(MSGS)
-    assert [m["sender"] for m in msgs] == ["richard lituchy", "Nikita Nakonechnyi"]
+    # Own messages are told by member id; a stranger using the same display name is not us.
+    assert [m["mine"] for m in msgs] == [False, True, False]
 
 
 def test_triage_skips_threads_nikita_already_answered():

@@ -222,7 +222,14 @@ async def run_inbox_session(page: Page, max_threads: int = INBOX_MAX_THREADS, re
                 summary["aborted"] = "captcha"
                 break
             if got is None:
+                # Seen 2026-12-14: old threads (2025 and earlier) open by URL without the
+                # messages call, even after a reload. Remember them with their current
+                # preview so they are not retried every session; a new message changes the
+                # preview and they are tried again.
                 logger.warning(f"[inbox] no messages loaded for {t['thread']}")
+                _append({"ts": datetime.now(timezone.utc).isoformat(), "thread": t["thread"],
+                         "url": t["href"], "preview": t["text"], "hash": t["preview_hash"],
+                         "messages": [], "unreadable": True, "last_from_me": True, "text": ""})
                 continue
             msgs = parse_messages(got["body"])
             summary["threads_read"] += 1

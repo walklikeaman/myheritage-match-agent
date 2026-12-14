@@ -253,3 +253,15 @@ See [inbox](inbox.md).
 2. Update tables above with any changed selectors
 3. Set `updated: <today>` in frontmatter
 4. Run `/ship`
+
+## Tree editing (verified live) — 2026-12-14
+
+| Action | Where | Selectors |
+| --- | --- | --- |
+| Remove relationship | tree view `/family-trees/nakonechnyi/<site>?rootIndividualID=<id>&familyTreeID=5` → «Больше» → «Удалить связь» | radios `input[name=familyID]` (value `<fam>` or `<fam>_biological`), then kids radios `keepChildrenWithParentID`; OK = `.PK_popupFooterButton` «ОК» |
+| Link existing person | «Больше» → «Установить связь» | `#radio_partner` / `#radio_parent` / `#radio_child`, `#OKBtn`, name field `#connectToName`, pick `#drop_text_<id>`, then `#mergeFamilies` (shared kids) or `#newFamily` |
+| Add relative | `#left_panel_add` → card «Добавить партнера / дочь …» | `#firstName`, `#lastName`, `#gender[MFU]`, `#gdp_firstDateYear_birthDate`, `#birthPlace`, `#deceased`, `#gdp_firstDateYear_deathDate`, `#deathPlace`, `#burialPlace`, mother select `#parentOfChild`; save = «OK» |
+| Delete person | «Больше» → «Удалить эту персону» | `#confirmDeleteYesButton` |
+| Full edit page | `/FP/edit-profile.php?s=<site>&indID=<id>` | same field ids; save «Сохранить и закрыть» |
+
+All clicks via JS (`el.click()`); the header overlay blocks normal clicks.

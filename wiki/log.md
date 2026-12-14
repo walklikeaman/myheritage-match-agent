@@ -4,6 +4,12 @@
 
 ---
 
+## [2026-12-14] fix | Распутана склейка Шапиро в дереве (по письму Richard Lituchy)
+
+**Object**: дерево на сайте, семья Шапиро; [inbox](concepts/inbox.md)
+**Scenario**: Никита выбрал «распутать всё». Три человека были склеены: сиднейский David Shapira (1878–1932), нью-йоркский David Shapiro (1870–1943) и Хая Това Шпира, дочь ребе из Буковско, вместо Иды Шпигель. Источник: кладбищенский список Mt Hebron от Richard Lituchy.
+**Outcome**: 9 правок по одной, каждая проверена на странице профиля. Сиднейский Давид отвязан от нью-йоркских детей; Йетта и трое детей (Джек родился в Сиднее) переданы Нему; «Norman Nathan New Dave» стал Nathan Shapiro (Mt Hebron, жена Серена), дубль 5503795 удалён; 5503687 стала Идой Шпигель с мужем David Shapiro; Хая Това добавлена заново дочерью Meir Yehuda и Miriam Menser. Открыто: Philip (1878) и Abraham (1885) по годам не могут быть детьми Иды (1872). Правка связей: «Больше → Удалить связь / Установить связь» в виде дерева, поля описаны в [selectors](concepts/selectors.md). Ответ Richard отправлен, SENT_OK.
+
 ## [2026-12-14] fix | Читалка входящих переехала на /messaging-center, добавлена отправка ответа
 
 **Object**: `browser/inbox.py`, `inbox_triage.py`, `inbox_reply.py`, `tests/test_inbox.py`, [inbox](concepts/inbox.md), [selectors](concepts/selectors.md)
